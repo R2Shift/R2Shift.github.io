@@ -1,0 +1,44 @@
+---
+title: "Interactive Visualization in R & Applications in Business"
+subtitle: "Data Analysis for Decision-Making (WS 2026)"
+
+author:
+  - name: Vahideh Rabiee (Matr. Nr. 400965768)
+    affiliation: Fresenius University of Applied Science
+    url: https://r2shift.github.io/
+    email: rabiee.vahideh@stud.hs-fresenius.de
+    corresponding: true
+
+course: Data Analysis for Decision-Making
+professor: Prof. Dr. Stephan Huber
+date: today
+date-format: long
+abstract: "Draft abstract."
+
+engine: knitr
+
+format:
+  apaquarto-pdf:
+    documentmode: stu
+    mainfont: "Times New Roman"
+    papersize: a4
+  html:
+    embed-resources: true
+    page-layout: article
+
+a4paper: true
+
+bibliography: lit.bib
+csl: "https://www.zotero.org/styles/apa"
+
+reference-location: document
+number-sections: true
+
+---
+## Test Section
+
+This is a test citation [@huber2016calculate].
+
+```{r}
+plot(1:10, 1:10)
+```

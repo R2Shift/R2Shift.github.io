@@ -1,44 +1,186 @@
 ---
-title: "Interactive Visualization in R & Applications in Business"
-subtitle: "Data Analysis for Decision-Making (WS 2026)"
-
+title: "Interactive Visualization in R and Its Applications in Business"
+subtitle: "Dermatology Market Entry & Strategic Portfolio Analytics"
+shorttitle: "Interactive Visualization in R"
 author:
-  - name: Vahideh Rabiee (Matr. Nr. 400965768)
-    affiliation: Fresenius University of Applied Science
-    url: https://r2shift.github.io/
-    email: rabiee.vahideh@stud.hs-fresenius.de
+  - name: "Vahideh Rabiee (Matr. Nr. 400965768)"
     corresponding: true
-
-course: Data Analysis for Decision-Making
-professor: Prof. Dr. Stephan Huber
-date: today
-date-format: long
-abstract: "Draft abstract."
-
-engine: knitr
-
+    email: "rabiee.vahideh@stud.hs-fresenius.de"
+    affiliation:
+      - name: "Fresenius University of Applied Science"
+        city: "Cologne"
+        country: "Germany"
+course: "Data Analysis for Decision-Making (WS 2026)"
+professor: "Prof. Dr. Stephan Huber"
+duedate: "December 9, 2026"
+abstract: |
+  Modern business managers increasingly rely on data visualization to interpret complex datasets, monitor key performance indicators, and make timely strategic market-entry decisions. While static charts remain standard in formal reporting, interactive visualization in R—powered by the htmlwidgets ecosystem—enables users to zoom, filter, and inspect multidimensional portfolio metrics on demand. This handout first reviews empirical research on how interactive visualization affects managerial judgment and decision-making, and then evaluates key R packages (plotly and ggiraph). Finally, using an illustrative simulated dermatology market-entry dataset inspired by pharmaceutical commercial analytics—created solely to demonstrate visualization methods without using proprietary data—it demonstrates how an interactive bubble plot assists sales directors in identifying potential high-growth therapeutic indications (such as Vitiligo and Pigmentation disorders) and exploring sales force allocation scenarios across key target regions, while discussing technical and cognitive limitations.
+keywords: [Interactive Visualization, R, htmlwidgets, Business Analytics, Dermatology Market Entry, Decision-Making]
+bibliography: lit.bib
 format:
+  apaquarto-html:
+    embed-resources: true
+    toc: true
+    toc-depth: 3
   apaquarto-pdf:
     documentmode: stu
-    mainfont: "Times New Roman"
     papersize: a4
-  html:
-    embed-resources: true
-    page-layout: article
-
-a4paper: true
-
-bibliography: lit.bib
-csl: "https://www.zotero.org/styles/apa"
-
-reference-location: document
-number-sections: true
-
+    mainfont: "Times New Roman"
+    toc: false
+    fig-width: 5.0
+    fig-height: 2.1
+    code-block-font-size: "7.5pt"
+    header-includes:
+      - \usepackage{etoolbox}
+      - \AtBeginEnvironment{Highlighting}{\scriptsize}
+      - \AtBeginEnvironment{bibliography}{\footnotesize}
+execute:
+  echo: true
+  warning: false
+  message: false
 ---
-## Test Section
-
-This is a test citation [@huber2016calculate].
 
 ```{r}
-plot(1:10, 1:10)
+#| label: setup
+#| include: false
+
+if (!require("tidyverse")) install.packages("tidyverse")
+if (!require("plotly")) install.packages("plotly")
+
+library(tidyverse)
+library(plotly)
+
+# Exact Dermatology Investment Data (9 Indications)
+dermo_investment <- tibble(
+  indication = factor(c(
+    "Vitiligo & Pigmentation", "Acne", 
+    "Bacterial Infection", "Fungal Infections", 
+    "Dermatitis/Eczema", "Alopecia", 
+    "Psoriasis", "Viral Infections", "Wart"
+  ), levels = c(
+    "Vitiligo & Pigmentation", "Acne", 
+    "Bacterial Infection", "Fungal Infections", 
+    "Dermatitis/Eczema", "Alopecia", 
+    "Psoriasis", "Viral Infections", "Wart"
+  )),
+  cagr_volume = c(67, 40, 53, 70, 72, 66, 92, 95, 73),
+  cagr_value = c(43, 10, 13, 20, 5, 2, 17, 23, -30),
+  prevalence_k = c(1200, 3100, 1400, 1100, 1600, 1500, 850, 950, 650),
+  market_size_m = c(185, 290, 130, 140, 210, 195, 165, 175, 45)
+)
 ```
+
+# Introduction and Theoretical Background
+
+Data visualization converts complex business datasets into clear visual patterns that enhance managerial decision accuracy [@eberhard2023effects]. While static graphics provide fixed baseline views, interactive web visualizations allow decision-makers to dynamically filter, zoom, and inspect multidimensional metrics on demand [@schwabish2014economist]. In a large-scale empirical study with 2,272 participants, @perkhofer2020does demonstrated that interactive Cartesian layouts significantly increase task efficiency and user satisfaction compared to static visual layouts.
+
+To apply these concepts, this case study examines a pharmaceutical enterprise entering an unfamiliar therapeutic domain: Dermatology. Lacking prior market history, executive managers cannot rely on past intuition and require interactive visual analytics to evaluate target indications (such as Vitiligo, Acne, and Psoriasis) across volume growth, value growth, and patient prevalence [@belghith2024developing; @iqvia2025visual]. Guided by these needs, this handout addresses the core question: *How can interactive data visualization in R assist pharmaceutical managers in evaluating market-entry opportunities across unfamiliar therapeutic indications and optimizing regional sales team allocation?*
+
+# The `htmlwidgets` Ecosystem and Dual-Format Publishing
+
+In R, interactive web graphics are enabled by the `htmlwidgets` framework, connecting R data pipelines to JavaScript visualization libraries [@vaidyanathan2023htmlwidgets]. Packages such as `plotly` convert static `ggplot2` objects into interactive web figures with tooltips and zoom controls via `ggplotly()` [@sievert2020interactive], while `ggiraph` enables interactive hover effects and linked views [@gohel2026ggiraph].
+
+While static `ggplot2` graphics remain mandatory for print-ready PDF reports, `plotly` provides exploratory interactivity for web review [@joshi2026static]. Quarto handles this dual-publishing pipeline using conditional execution (`knitr::is_html_output()`) to render interactive widgets in standalone HTML files while displaying matching static vector figures in PDF output [@huber2025how; @joshi2026static]. Table 1 summarizes the core visualization packages evaluated in this workflow.
+
+| Package | Business Use | Interactive Features | HTML vs. PDF Note |
+|-----|-------|---------|-----------------|
+| `ggplot2` | Baseline reports | Static (high precision) | Vector output in HTML & PDF [@joshi2026static] |
+| `plotly` | Portfolio matrices | Hover, zoom, PNG export | Interactive HTML; static PDF [@sievert2020interactive] |
+| `ggiraph` | Linked views | Cross-highlighting | Best for HTML dashboards [@gohel2026ggiraph] |
+
+: Comparison of Selected R Visualization Packages for Business Analytics
+
+# Case Study: Strategic Dermatology Market Entry Analytics
+
+This section demonstrates strategic decision-making using an illustrative simulated market-entry dataset (`dermo_investment`) inspired by pharmaceutical commercial analytics [@perkhofer2020does].
+
+## Indication Investment Matrix: Interactive Bubble Plot with `plotly`
+
+Evaluating a new market requires looking at multiple metrics at once. Static charts force analysts to look at only two metrics. In R, interactive bubble plots allow decision-makers to evaluate four dimensions simultaneously: **CAGR Volume (%)** (horizontal axis), **CAGR Value (%)** (vertical axis), **Patient Prevalence** (bubble size), and **Total Market Size** (hover tooltip).
+
+While mature indications such as Acne (3,100k patients) represent larger total numbers, their growth rates are low (CAGR Value 10%). In contrast, **Vitiligo & Pigmentation disorders** represent a **potential high-growth opportunity**: despite a moderate patient pool (1,200k), it exhibits an illustrative **43% CAGR Value growth** and **67% CAGR Volume growth**. Interactive hover tooltips allow launch directors to inspect these numbers clearly without text label overlap. Once Vitiligo is identified as the prime target, executive leadership transitions to operational field planning across key commercial hubs.
+
+```{r}
+#| label: fig-plotly-bubble
+#| fig-cap: "Dermatology Indication Investment Matrix (CAGR Value vs. CAGR Volume)."
+
+p_bubble <- ggplot(
+  dermo_investment, 
+  aes(
+    x = cagr_volume, y = cagr_value,
+    size = prevalence_k, color = indication,
+    text = paste0(
+      "<b>Indication: ", indication, "</b><br>",
+      "CAGR Value: ", cagr_value, "%<br>",
+      "CAGR Volume: ", cagr_volume, "%<br>",
+      "Prevalence: ", prevalence_k, "k<br>",
+      "Market Size: EUR ", market_size_m, "M"
+    )
+  )
+) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
+  geom_vline(xintercept = 50, linetype = "dashed", color = "gray50") +
+  geom_point(alpha = 0.7) +
+  scale_color_viridis_d(option = "D", name = "Indication") +
+  scale_size_continuous(range = c(2.5, 8.5), name = "Prevalence (k)") +
+  scale_x_continuous(limits = c(30, 105), breaks = seq(30, 100, 10)) +
+  scale_y_continuous(limits = c(-35, 50), breaks = seq(-30, 50, 10)) +
+  labs(title = "Dermatology Investment Matrix", x = "CAGR Volume (%)", y = "CAGR Value (%)") +
+  theme_minimal()
+
+if (knitr::is_html_output()) {
+  plotly::ggplotly(p_bubble, tooltip = "text")
+} else {
+  p_bubble + geom_text(aes(label = indication), vjust = -1.1, size = 1.8, check_overlap = TRUE)
+}
+```
+
+# Limitations, Conclusion, and Class Exercise
+
+## Critical Limitations of Interactive Visualization
+
+Empirical research highlights critical boundaries of interactive visualization. First, @perkhofer2020does found that while interactivity improves exploration speed, it does not automatically guarantee higher decision accuracy across all tasks. Second, @wootton2024charting noted that uncoordinated visual controls can induce cognitive overload. Third, @kasparova2022intention stresses that organizational adoption depends heavily on user habit and performance expectancy.
+
+## Conclusion
+
+Interactive visual analytics in R empowers pharmaceutical commercial managers to transition from static reports to rapid market-entry evaluation. Combining `ggplot2` with `plotly` enables decision-makers to identify growth indications while maintaining print-ready A4 PDF documentation.
+
+## Class Assignment (6 Minutes): Sales Force Allocation
+
+**Business Scenario**
+
+Following the identification of **Vitiligo & Pigmentation** as the prime market-entry opportunity in Figure 1, you are a Business Analyst supporting the German launch team. Management needs to decide how to allocate its **15 sales representatives** across German commercial regions based on 2026 projected Vitiligo patient prevalence.
+
+**Your Task in RStudio**
+
+1. Open a new R Script (`Ctrl + Shift + N`).
+2. Run the provided `exercise.R` script (available on the course website portal) to calculate the allocation using the **Largest Remainder Method**.
+3. Review the results and identify the two regions receiving the highest number of sales representatives.
+
+**Managerial Question:** Which two regions should receive the largest sales team allocation based on projected patient prevalence?
+
+*Expected answer: West (Cologne) and South (Munich).*
+
+# Affidavit and Submission Checklist
+
+I hereby affirm that this submitted paper was authored unaided and solely by me. Additionally, no other sources than those in the reference list were used. Parts of this paper, including tables and figures, that have been taken either verbatim or analogously from other works have in each case been properly cited with regard to their origin and authorship. This paper either in parts or in its entirety, be it in the same or similar form, has not been submitted to any other examination board and has not been published.
+
+I acknowledge that the university may use plagiarism detection software to check my thesis. I agree to cooperate with any investigation of suspected plagiarism and to provide any additional information or evidence requested by the university.
+
+**Checklist:**
+
+- [x] My handout contains 3-5 pages of text (The front page, the affidavit, and the reference list do not count).
+- [x] My submission contains the Quarto file of the handout.
+- [x] My submission contains the Quarto file of the presentation.
+- [x] My submission contains the HTML file of the handout.
+- [x] My submission contains the HTML file of the presentation.
+- [x] My submission contains the PDF file of the handout.
+- [x] My submission contains the PDF file of the presentation.
+- [x] The title page of my presentation and handout contain personal details (name, email, matriculation number).
+- [x] My handout contains a bibliography, created using BibTeX with an APA citation style.
+- [x] Either the handout or the presentation contains R code that verifies my expertise in coding.
+- [x] The Affidavit is filled out correctly.
+- [x] The PDF and HTML files of the presentation and the handout are published on GitHub Pages.
+- [x] I submitted a pull request to the repository `https://github.com/hubchev/make_a_pull_request`, where I added my GitHub username and the repository related to this submission to the file `dadm_ws26.md`.
+
+Vahideh Rabiee, December 9, 2026, Cologne

@@ -1,0 +1,196 @@
+---
+title: "Interactive Visualization in R & Business Applications"
+subtitle: "Dermatology Market Entry & Strategic Portfolio Analytics"
+author: "Vahideh Rabiee (Matr. Nr. 400965768)"
+institute: "Fresenius University of Applied Sciences, Cologne"
+date: "December 9, 2026"
+format:
+  revealjs:
+    theme: simple
+    transition: slide
+    slide-number: true
+    embed-resources: true
+    controls: true
+    progress: true
+    code-line-numbers: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+if (!require("tidyverse")) install.packages("tidyverse")
+if (!require("plotly")) install.packages("plotly")
+
+library(tidyverse)
+library(plotly)
+
+# Baseline Dataset: 9 Dermatology Indications
+dermo_investment <- tibble(
+  indication = factor(c(
+    "Vitiligo & Pigmentation", "Acne", 
+    "Bacterial Infection", "Fungal Infections", 
+    "Dermatitis/Eczema", "Alopecia", 
+    "Psoriasis", "Viral Infections", "Wart"
+  ), levels = c(
+    "Vitiligo & Pigmentation", "Acne", 
+    "Bacterial Infection", "Fungal Infections", 
+    "Dermatitis/Eczema", "Alopecia", 
+    "Psoriasis", "Viral Infections", "Wart"
+  )),
+  cagr_volume = c(67, 40, 53, 70, 72, 66, 92, 95, 73),
+  cagr_value = c(43, 10, 13, 20, 5, 2, 17, 23, -30),
+  prevalence_k = c(1200, 3100, 1400, 1100, 1600, 1500, 850, 950, 650),
+  market_size_m = c(185, 290, 130, 140, 210, 195, 165, 175, 45)
+)
+```
+
+## Executive Summary & Core Business Problem
+
+::: {.incremental}
+* **Business Challenge:** Entering an unfamiliar market (Dermatology) without historical intuition.
+* **Core Question:** How can managers evaluate market opportunities across therapeutic indications and optimize sales team allocation?
+* **Solution:** Interactive Visual Analytics in R (`htmlwidgets` & `plotly`).
+* **Key Finding:** Moving from static 2D reports to interactive 4D bubble matrices accelerates market-entry decisions and field planning.
+:::
+
+---
+
+## Theoretical Foundations: Interactivity in Decision-Making
+
+* **Decision Accuracy & Speed:** Visualizations support perceptual inferences, reducing cognitive load.
+* **Empirical Support:** Perkhofer et al. (2020) demonstrated in a large-scale experiment (\\(N = 2,272\\)) that **Cartesian interactive layouts** significantly increase exploration efficiency.
+* **Pre-attentive Visual Processing:** Interactive filtering and tooltips enable rapid pattern recognition without visual clutter.
+
+---
+
+## Technical Architecture: Dual-Format Publishing
+
+| Feature / Package | `ggplot2` | `plotly` |
+|-------------------|-----------|----------|
+| **Primary Output** | Static Vector / PDF | Interactive HTML |
+| **Interactivity** | High precision print | Hover, Zoom, Filter |
+| **Business Role** | Formal PDF Reports | Dynamic Web Dashboards |
+
+<br>
+
+> **Quarto Dual Pipeline:** Uses `knitr::is_html_output()` to conditionally render interactive JavaScript widgets in web browsers while serving high-resolution static vector graphics in PDF downloads.
+
+---
+
+## Strategic Portfolio Analysis: 4D Bubble Matrix
+
+Evaluating 9 Dermatology Indications across 4 Simultaneous Dimensions:
+
+1. **CAGR Volume (%)** (X-axis)
+2. **CAGR Value (%)** (Y-axis)
+3. **Patient Prevalence** (Bubble Size)
+4. **Market Size (€M)** (Interactive Hover Tooltip)
+
+<br>
+
+* **Insight:** While **Acne** has high prevalence, its value growth is low (10%). **Vitiligo & Pigmentation** emerges as the prime high-growth opportunity (**43% CAGR Value**, **67% CAGR Volume**).
+
+---
+
+## Interactive Visualization Code (R & Plotly)
+
+```r
+# Constructing Interactive Portfolio Matrix in R
+p_bubble <- ggplot(dermo_investment, aes(
+    x = cagr_volume, y = cagr_value,
+    size = prevalence_k, color = indication,
+    text = paste0("<b>Indication: ", indication, "</b><br>",
+                  "CAGR Value: ", cagr_value, "%<br>",
+                  "CAGR Volume: ", cagr_volume, "%<br>",
+                  "Prevalence: ", prevalence_k, "k<br>",
+                  "Market Size: EUR ", market_size_m, "M")
+  )) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
+  geom_vline(xintercept = 50, linetype = "dashed", color = "gray50") +
+  geom_point(alpha = 0.7) +
+  scale_color_viridis_d(option = "D") +
+  theme_minimal()
+
+ggplotly(p_bubble, tooltip = "text")
+```
+
+---
+
+## Live Interactive Chart Demonstration
+
+```{r}
+#| label: fig-slide-plotly
+#| echo: false
+#| fig-height: 4.5
+
+p_bubble <- ggplot(dermo_investment, aes(
+    x = cagr_volume, y = cagr_value,
+    size = prevalence_k, color = indication,
+    text = paste0("<b>Indication: ", indication, "</b><br>",
+                  "CAGR Value: ", cagr_value, "%<br>",
+                  "CAGR Volume: ", cagr_volume, "%<br>",
+                  "Prevalence: ", prevalence_k, "k<br>",
+                  "Market Size: EUR ", market_size_m, "M")
+  )) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
+  geom_vline(xintercept = 50, linetype = "dashed", color = "gray50") +
+  geom_point(alpha = 0.7) +
+  scale_color_viridis_d(option = "D", name = "Indication") +
+  scale_size_continuous(range = c(3, 10), name = "Prevalence (k)") +
+  labs(title = "Dermatology Investment Matrix", x = "CAGR Volume (%)", y = "CAGR Value (%)") +
+  theme_minimal()
+
+plotly::ggplotly(p_bubble, tooltip = "text")
+```
+
+---
+
+## Critical Boundaries & Limitations
+
+::: {.incremental}
+* **Cognitive Overload:** Uncoordinated visual controls can clutter interfaces and impede analytical velocity.
+* **Accuracy vs. Speed:** Interactivity accelerates exploration but does not automatically guarantee higher accuracy in every decision task.
+* **Organizational Adoption:** User habits and performance expectancy (UTAUT 2) dictate long-term BI tool integration.
+:::
+
+---
+
+## Class Exercise (6 Minutes): Sales Force Allocation
+
+**Business Scenario:**  
+Following the choice of **Vitiligo** as the target market, allocate **15 sales representatives** across 5 German regions based on 2026 projected patient prevalence.
+
+**Your Task in RStudio:**  
+1. Open a new R Script (`Ctrl + Shift + N`).  
+2. Run `exercise.R` from the course portal (uses the *Largest Remainder Method*).  
+3. **Managerial Question:** Which top two regions receive the highest sales rep allocation?
+
+*(Expected Answer: West / Cologne & South / Munich)*
+
+---
+
+## Conclusion & Strategic Takeaways
+
+::: {.incremental}
+1. **From Static Data to Decisions:** Interactive R analytics converts multidimensional metrics into actionable entry strategies.
+2. **Reproducible Pipeline:** Quarto ensures seamless publishing to interactive web pages and print-ready PDF reports.
+3. **Optimal Design Balance:** Combine interactivity for exploration with clear visual boundaries to avoid cognitive overload.
+:::
+
+---
+
+## Thank You & Discussion
+
+**Presenter:** Vahideh Rabiee  
+**Course:** Data Analysis for Decision-Making (WS 2026)  
+**Professor:** Prof. Dr. Stephan Huber  
+
+* **Interactive Portal:** [R2Shift.github.io](https://R2Shift.github.io)  
+* **GitHub Repository:** [[suspicious link removed]]([suspicious link removed])  
+
+*(Questions & Discussion)*
